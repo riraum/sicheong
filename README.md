@@ -74,7 +74,7 @@ Deployed in the past on GCP's Google Kubernetes Engine (GKE)
 
 # fly.io Architecture (NRT, FRA, DFW)
 
-This diagram shows how the `riraum/sicheong` Go app is built from GitHub and deployed to fly.io. One LiteFS primary runs in Tokyo (`nrt`), and replicas run in Frankfurt (`fra`) and Dallas (`dfw`). Each region has its own machine and its own `litefs` volume. Writes go to the primary, and reads are served locally in each region.
+This diagram shows how the `sicheong` Go app is built from GitHub and deployed to fly.io. One LiteFS primary runs in Tokyo (`nrt`), and replicas run in Frankfurt (`fra`) and Dallas (`dfw`). Each region has its own machine and its own `litefs` volume. Writes go to the primary, and reads are served locally in each region.
 
 ```mermaid
 flowchart LR
@@ -150,11 +150,18 @@ flowchart LR
 
 ## Flows
 
-**Build and deploy flow**
+**Build and deploy flow (automated)** 
 1. The developer opens a pull request on Github and merges it into `master`.
 2. The merge triggers the GitHub Actions workflow `fly-deploy.yml`, which runs `flyctl deploy --remote-only`.
 3. The fly.io remote builder builds the image from `Dockerfile-litefs` and pushes it to the Fly registry.
 4. Each regional machine (nrt, fra, dfw) pulls the same image and starts LiteFS, which serves the SQLite file at `litefs/sq.db`.
+
+
+**Build and deploy flow (manual)** 
+1. The developer runs the fly.io CLI with `deploy` deploys to fly.io infra.
+2. The fly.io CLI builds the image from `Dockerfile-litefs` and uploads it to fly.io.
+3. Each regional machine (nrt, fra, dfw) in the app group (if previously created manually) gets the same image and starts LiteFS, which serves the SQLite file at `litefs/sq.db`.
+
 
 **Read flow**
 1. A user request reaches the nearest region.
@@ -166,18 +173,20 @@ flowchart LR
 2. The proxy forwards the write to the primary in NRT.
 3. The primary commits the transaction and replicates it to the FRA and DFW replicas.
 
-## Notes
 
-- **Region codes:** `nrt` is Tokyo, `fra` is Frankfurt and `dfw` is Dallas.
+## Scaling
+Fly.io does horizontal scaling, both manual and automatic, [see.](https://docs.fly.io/launch/scale-count)
+I did play around with scaling and then set it to 1 machine per region and left it there, to reduce the risk of having to pay fees.
+
 
 # GCP GKE Architecture
 
-This diagram shows how the `riraum/sicheong` Go app is built from GitHub, pushed to Artifact Registry, and deployed to a GKE cluster in `asia-northeast3`. The deployment workflow runs `kubectl apply` itself, so manual kubectl is optional for ad hoc changes.
+This diagram shows how the `sicheong` Go app is built from GitHub, pushed to Artifact Registry, and deployed to a GKE cluster in `asia-northeast3`. The deployment workflow runs `kubectl apply` itself, so manual kubectl is optional for ad hoc changes.
 
 ```mermaid
 flowchart LR
     Developer[Developer]
-    GH[Github riraum/sicheong]
+    GH[Github sicheong]
     GHA[GitHub Actions gke-gh-deploy.yml]
     User[User]
 
@@ -250,6 +259,10 @@ flowchart LR
 1. A user sends a request to the public IP of the Load Balancer.
 2. The Load Balancer forwards traffic to the Service.
 3. The Service routes the request to one of the Pods on the Nodes.
+
+## Scaling
+I did also play with GKE scaling, first manual scaling of nodes in the cluster, by directly specifying the numbers, to then see GKE spinning up or shutting nodes down as specified.
+Later with autoscaling, to then have the spinning up or shutting down nodes done based on load.
 
 ## Notes
 
