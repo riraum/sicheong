@@ -72,9 +72,9 @@ https://si-cheong.onrender.com/
 - On Google Cloud Computing (GCP)
 Deployed in the past on GCP's Google Kubernetes Engine (GKE)
 
-# sicheong on fly.io: LiteFS Architecture (NRT, FRA, DFW)
+# fly.io Architecture (NRT, FRA, DFW)
 
-This diagram shows how the `riraum/sicheong` Go app is built from GitHub and deployed to fly.io. One LiteFS primary runs in Tokyo (`nrt`), and replicas run in Frankfurt (`fra`) and Dallas (`dfw`). Each region has its own machine and its own `litefs` volume. Writes go to the primary, and reads are served locally in each region.
+This diagram shows how the `sicheong` Go app is built from GitHub and deployed to fly.io. One LiteFS primary runs in Tokyo (`nrt`), and replicas run in Frankfurt (`fra`) and Dallas (`dfw`). Each region has its own machine and its own `litefs` volume. Writes go to the primary, and reads are served locally in each region.
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ flowchart LR
         end
     end
 
-    Developer -->|git push| GH
+    Developer -->|pull request merged to master| GH
     GH -->|push to master| GHA
     GHA -->|flyctl deploy --remote-only| Builder
     Builder --> Registry
@@ -134,7 +134,7 @@ flowchart LR
 
 | Component | Location | Role |
 | --- | --- | --- |
-| Developer | External | Pushes code to the `master` branch |
+| Developer | External | Opens a pull request. Merging it into `master` triggers the deploy |
 | Github | External | Hosts `riraum/sicheong`, including `Dockerfile-litefs`, `litefs.yml`, `fly.toml` and the workflow |
 | GitHub Actions (fly-deploy.yml) | External | Runs `flyctl deploy --remote-only` on each push to `master` |
 | Remote builder | fly.io | Builds the image from `Dockerfile-litefs` (Go binary plus LiteFS 0.5) |
@@ -150,11 +150,18 @@ flowchart LR
 
 ## Flows
 
-**Build and deploy flow**
-1. The developer pushes to `master` on Github.
-2. The GitHub Actions workflow `fly-deploy.yml` runs `flyctl deploy --remote-only`.
+**Build and deploy flow (automated)** 
+1. The developer opens a pull request on Github and merges it into `master`.
+2. The merge triggers the GitHub Actions workflow `fly-deploy.yml`, which runs `flyctl deploy --remote-only`.
 3. The fly.io remote builder builds the image from `Dockerfile-litefs` and pushes it to the Fly registry.
 4. Each regional machine (nrt, fra, dfw) pulls the same image and starts LiteFS, which serves the SQLite file at `litefs/sq.db`.
+
+
+**Build and deploy flow (manual)** 
+1. The developer runs the fly.io CLI with `deploy` deploys to fly.io infra.
+2. The fly.io CLI builds the image from `Dockerfile-litefs` and uploads it to fly.io.
+3. Each regional machine (nrt, fra, dfw) in the app group (if previously created manually) gets the same image and starts LiteFS, which serves the SQLite file at `litefs/sq.db`.
+
 
 **Read flow**
 1. A user request reaches the nearest region.
@@ -166,27 +173,27 @@ flowchart LR
 2. The proxy forwards the write to the primary in NRT.
 3. The primary commits the transaction and replicates it to the FRA and DFW replicas.
 
-## Notes
 
-- **Region codes:** `nrt` is Tokyo, `fra` is Frankfurt and `dfw` is Dallas.
-- **Volumes:** Fly volumes are tied to one region and one machine, so each region has its own `litefs` volume.
-- **Code storage:** the built code is an image in the Fly registry, not a volume. Volumes only hold the SQLite data.
+## Scaling
+Fly.io does horizontal scaling, both manual and automatic, [see.](https://docs.fly.io/launch/scale-count)
+I did play around with scaling and then set it to 1 machine per region and left it there, to reduce the risk of having to pay fees.
 
-# GCP GKE Cluster Architecture
 
-This diagram shows how a developer's code and container images reach a Kubernetes workload on Google Kubernetes Engine (GKE), and how end users reach that workload through a load balancer.
+# GCP GKE Architecture
+
+This diagram shows how the `sicheong` Go app is built from GitHub, pushed to Artifact Registry, and deployed to a GKE cluster in `asia-northeast3`. The deployment workflow runs `kubectl apply` itself, so manual kubectl is optional for ad hoc changes.
 
 ```mermaid
 flowchart LR
     Developer[Developer]
-    Github[Github]
-    Kubectl[Kubectl]
+    GH[Github sicheong]
+    GHA[GitHub Actions gke-gh-deploy.yml]
     User[User]
 
     subgraph GCP[GCP]
-        AR[Artifact Registry]
+        AR[Artifact Registry sicheong-repo]
 
-        subgraph GKE[GKE Cluster]
+        subgraph GKE[GKE Cluster sicheong-cluster]
             subgraph CP[Control Plane]
                 API[API Server]
             end
@@ -202,52 +209,61 @@ flowchart LR
         end
     end
 
-    Developer --> Github
-    Developer --> AR
-    Developer --> Kubectl
-    Github --> AR
-    Kubectl --> API
-    AR --> NODES
-    API --> NODES
+    Developer -->|git push| GH
+    GH -->|push triggers workflow| GHA
+    GHA -->|docker push image tagged with commit SHA| AR
+    GHA -->|kustomize build and kubectl apply| API
+    Developer -.->|optional manual kubectl| API
+    API -->|schedules Pods| NODES
+    AR -->|pull image| NODES
     NODES --> SVC
     SVC --> LB
     LB --> User
-
-    classDef external fill:#2563eb,color:#ffffff,stroke:none
-    classDef tool fill:#bdbdbd,color:#000000,stroke:none
-    classDef gcp fill:#5ac8fa,color:#000000,stroke:none
-    classDef api fill:#34c759,color:#000000,stroke:none
-    class Developer,User,Kubectl external
-    class Github tool
-    class AR,CP,NODES,SVC,LB gcp
-    class API api
 ```
 
 ## Components
 
-| Component | Layer | Role |
-| --- | --- | --- |
-| Developer | External | Writes code, builds and pushes container images, and deploys with kubectl |
-| Github | Source control | Hosts the application source code and feeds the build pipeline |
-| Kubectl | Tooling | Command-line client that sends deployment and management requests to the cluster |
-| Artifact Registry | GCP | Stores container images that the cluster pulls when starting Pods |
-| Control Plane | GKE | Manages cluster state and scheduling |
-| API Server | GKE (Control Plane) | Entry point for all cluster requests, including those from kubectl |
-| Nodes | GKE | Worker machines that run the Pods and pull images from Artifact Registry |
-| Pod | GKE (Nodes) | Running instances of the application containers |
-| Service | GKE | Gives the Pods a stable address and distributes traffic among them |
-| Load Balancer | GCP / GKE | Exposes the Service to the internet with a public IP |
-| User | External | End user who accesses the application through the Load Balancer |
+
+| Component                          | Layer               | Role                                                                                     |
+| ---------------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| Developer                          | External            | Pushes code to Github. Can also run kubectl by hand for ad hoc changes                   |
+| Github                             | Source control      | Hosts the application source, `deployment.yaml`, `service.yaml` and `kustomization.yaml` |
+| GitHub Actions (gke-gh-deploy.yml) | CI/CD               | Builds the image, pushes it to Artifact Registry, and deploys to GKE                     |
+| Artifact Registry                  | GCP                 | Stores the container images, tagged with the commit SHA                                  |
+| Control Plane                      | GKE                 | Manages cluster state and scheduling                                                     |
+| API Server                         | GKE (Control Plane) | Receives the deploy from the workflow (or kubectl) and records the desired state         |
+| Nodes                              | GKE                 | Worker machines that run the Pods and pull images from Artifact Registry                 |
+| Pod                                | GKE (Nodes)         | Running instances of the application container                                           |
+| Service                            | GKE                 | Gives the Pods a stable address and distributes traffic among them                       |
+| Load Balancer                      | GCP / GKE           | Exposes the Service to the internet with a public IP                                     |
+| User                               | External            | End user who accesses the application through the Load Balancer                          |
+
 
 ## Flows
 
-**Deployment flow**
-1. The developer commits code to Github and pushes container images to Artifact Registry.
-2. The developer runs kubectl, which sends the desired state to the API Server.
-3. The API Server schedules Pods onto the Nodes.
-4. The Nodes pull the images from Artifact Registry and start the Pods.
+**Deployment flow (automated)**
+
+1. The developer pushes to Github. The workflow `gke-gh-deploy.yml` triggers on any push, not only to `master`.
+2. The workflow authenticates to Google Cloud and builds the Docker image.
+3. The workflow pushes the image to Artifact Registry, tagged with the commit SHA.
+4. The workflow runs kustomize and `kubectl apply` against the cluster, and waits for `kubectl rollout status`.
+5. The API Server schedules Pods onto the Nodes, and the Nodes pull the image from Artifact Registry.
+
+**Manual deployment flow (optional)**
+
+1. The developer runs kubectl, which sends the desired state to the API Server.
+2. The steps after that are the same as above.
 
 **Request flow**
+
 1. A user sends a request to the public IP of the Load Balancer.
 2. The Load Balancer forwards traffic to the Service.
 3. The Service routes the request to one of the Pods on the Nodes.
+
+## Scaling
+I did also play with GKE scaling, first manual scaling of nodes in the cluster, by directly specifying the numbers, to then see GKE spinning up or shutting nodes down as specified.
+Later with autoscaling, to then have the spinning up or shutting down nodes done based on load.
+
+## Notes
+
+- **Workflow status:** the workflow is currently inactive, so the flow above describes how it runs when enabled.
