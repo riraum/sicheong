@@ -37,9 +37,9 @@ type DBCfg struct {
 
 func New(db DBCfg) (DB, error) {
 	// wipe fly.io db when uncommented
-	if err := os.Remove(filepath.Join(db.Directory, db.Name)); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return DB{}, fmt.Errorf("failed to remove db: %w", err)
-	}
+	// if err := os.Remove(filepath.Join(db.Directory, db.Name)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	// 	return DB{}, fmt.Errorf("failed to remove db: %w", err)
+	// }
 
 	if _, err := os.Stat(db.Directory); errors.Is(err, os.ErrNotExist) {
 		if err := os.Mkdir(db.Directory, 0750); err != nil { //nolint:mnd
