@@ -34,7 +34,8 @@ Other sources that helped apart from the Go documentation, are linked in the res
 # Database setup
 
 - The app uses a SQLite file at `litefs/sq.db`. The folder is created on start if it doesn't exist.
-- On first start, the app creates the tables and seeds 3 authors (Alpha, Bravo, Charlie, password `abc`) and 3 posts.
+- On first start, the app creates the tables and seeds 3 authors (Alpha, Bravo, Charlie and 3 posts.
+- Each author's password comes from an environment variable: ALPHA_PW, BRAVO_PW and CHARLIE_PW. Set them locally (see Development) or as e.g. Fly.io secrets.
 - To reset the data, stop the app, delete `litefs/sq.db`, and start it again.
 - Tables: `authors`, `posts`, `votes`. Indexes: `posts_author_idx`, `votes_post_idx`. See the [ER model](ER-MODEL.md).
 - Use cases and their status: [Use cases](USE-CASES.md).
@@ -54,7 +55,7 @@ Requires
 
 Then
 - Clone repo
-- Run it with `go run main.go`, then open http://localhost:8081
+- Run it with `set -a; source .env; set +a; WIPE_DB=1 go run main.go` if you want to set the local password via environment variables , then open http://localhost:8081
 - Run the tests: `go test ./...`
 
 For deployment on fly.io
@@ -62,6 +63,7 @@ For deployment on fly.io
 - create 3 persistent volumes for a persistent sqlite database, mount them as `litefs` folder
 - read their guides for LiteFS and deployment in general
 - can use the repos `fly-deploy.yml`, `fly.toml`, `litefs.yml` and LiteFS specific `Dockerfile-litefs` to see what you have to adjust
+- set secrets for the encryption key and for the user passwords
 
 
 # Deployed:
