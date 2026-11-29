@@ -19,8 +19,9 @@ func main() {
 	log.Print("Hello si-cheong user")
 
 	var key *[32]byte
+
 	if s := os.Getenv("SESSION_KEY"); s != "" {
-		if len(s) != 32 {
+		if len(s) != 32 { // silence linter
 			log.Fatalf("SESSION KEY must be exactly 32 bytes, got %d", len(s))
 		}
 		key = &[32]byte{}
@@ -30,6 +31,7 @@ func main() {
 		if err != nil {
 			log.Fatalf("key fail: %v", err)
 		}
+
 		key = generated
 	}
 
