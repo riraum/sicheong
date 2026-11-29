@@ -30,8 +30,8 @@ This document answers three questions: what should be protected, who might attac
 
 | #   | What could go wrong                                                                                | Status              | Next step                                                                    |
 | --- | -------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| 1   | The first start creates accounts with the password `abc`, and the README says so.                  | **Open, critical**  | Remove the default passwords. Check the live site.                           |
-| 2   | Passwords are stored as plain text.                                                                | **Open, high**      | Store hashed passwords. Helper code exists but is not used yet.              |
+| 1   | The first start creates accounts with the password `abc`, and the README says so.                  | ** Fixed **  | Remove the default passwords. Check the live site.                           |
+| 2   | Passwords are stored as plain text.                                                                | ** Fixed **      | Store hashed passwords. Helper code exists but is not used yet.              |
 | 3   | Attackers can guess passwords by trying many.                                                      | **Open, high**      | Block repeated failed logins for a short time.                               |
 | 4   | A copied session cookie works until the server restarts.                                           | **Partly fixed**    | Expire sessions and clear them on logout.                                    |
 | 5   | Logged-in authors can edit or delete other people's posts.                                         | **Fixed**           | Add tests to keep it that way.                                               |
@@ -41,7 +41,7 @@ This document answers three questions: what should be protected, who might attac
 | 9   | Some errors crash the server, and a database bug breaks the author filter.                         | **Open, medium**    | Stop fatal errors and fix the author filter. Bad input should show an error. |
 | 10  | Fly and Render deploy on merge to `master` without waiting for tests. GKE deploys from any branch. | **Open, high**      | Deploy only after tests pass. Limit GKE to `master`.                         |
 | 11  | Libraries may have known security holes.                                                           | **Partly fixed**    | Keep automatic updates on. Add a vulnerability check to CI.                  |
-| 12  | Someone on the same network reads passwords or cookies.                                            | **Fixed on fly.io** | Check Render and GKE use HTTPS too.                                          |
+| 12  | Someone on the same network reads passwords or cookies.                                            | **Fixed on deployed providers** | Render, Fly.io and GKE use and force TLS.                                          |
 
 
 ## Smaller tasks
@@ -65,9 +65,10 @@ This document answers three questions: what should be protected, who might attac
 
 ## Order of work
 
-1. Remove default passwords (threat 1).
-2. Hash passwords and limit login attempts (threats 2 and 3).
-3. Fix crashes and the author filter (threat 9).
-4. Block unsafe deploys (threat 10).
-5. Expire sessions (threat 4).
-6. Everything else.
+~~1. Remove default passwords (threat 1).~~
+
+1. ~~Hash passwords~~ and limit login attempts (~~threats 2~~ and 3).
+2. Fix crashes and the author filter (threat 9).
+3. Block unsafe deploys (threat 10).
+4. Expire sessions (threat 4).
+5. Everything else.
