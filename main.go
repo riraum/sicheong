@@ -4,6 +4,7 @@ import (
 	"embed"
 	"html/template"
 	"log"
+	"os"
 
 	"github.com/riraum/si-cheong/db"
 	"github.com/riraum/si-cheong/http"
@@ -17,9 +18,19 @@ var t = template.Must(template.ParseFS(e, "template/*"))
 func main() {
 	log.Print("Hello si-cheong user")
 
-	key, err := security.NewEncryptionKey()
-	if err != nil {
-		log.Fatalf("key fail: %v", err)
+	var key *[32]byte
+	if s := os.Getenv("SESSION_KEY"); s != "" {
+		if len(s) != 32 {
+			log.Fatalf("SESSION_KEY must be exactly 32 bytes, got %d", len(s))
+		}
+		key = &[32]byte{}
+		copy(key[:], s)
+	} else {
+		generated, err := security.NewEncryptionKey()
+		if err != nil {
+			log.Fatalf("key fail: %v", err)
+		}
+		key = generated
 	}
 
 	dbPrefs := db.DBCfg{
