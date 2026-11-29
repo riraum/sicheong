@@ -52,7 +52,7 @@ func New(db DBCfg) (DB, error) {
 		}
 	}
 
-	d, err := sql.Open("sqlite3", filepath.Join(db.Directory, db.Name))
+	d, err := sql.Open("sqlite", filepath.Join(db.Directory, db.Name))
 	if err != nil {
 		return DB{}, fmt.Errorf("failed to open sql %w", err)
 	}
