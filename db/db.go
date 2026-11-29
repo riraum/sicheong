@@ -42,8 +42,10 @@ func New(db DBCfg) (DB, error) {
 		}
 	}
 
-	if _, err := os.Stat(filepath.Join(db.Directory, db.Name)); errors.Is(err, os.ErrNotExist) && !db.IsTest {
-		db.IsFirstStart = true
+	if os.Getenv("WIPE_DB") == "1" {
+		if err := os.Remove(filepath.Join(db.Directory, db.Name)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return DB{}, fmt.Errorf("failed to remove db: %w", err)
+		}
 	}
 
 	d, err := sql.Open("sqlite3", filepath.Join(db.Directory, db.Name))
@@ -51,9 +53,19 @@ func New(db DBCfg) (DB, error) {
 		return DB{}, fmt.Errorf("failed to open sql %w", err)
 	}
 
-	if !db.IsFirstStart {
-		if err := createTables(DB{d}); err != nil {
-			return DB{}, fmt.Errorf("failed to create tables %w", err)
+	// Runs on every start. Does nothing if the tables already exist.
+	if err := createTables(DB{d}); err != nil {
+		return DB{}, fmt.Errorf("failed to create tables %w", err)
+	}
+
+	var authorCount int
+	if err := d.QueryRow("SELECT COUNT(*) FROM authors").Scan(&authorCount); err != nil {
+		return DB{}, fmt.Errorf("failed to count authors %w", err)
+	}
+
+	if authorCount == 0 && !db.IsTest {
+		if err := (DB{d}).Fill(); err != nil {
+			return DB{}, fmt.Errorf("failed to fill db %w", err)
 		}
 	}
 
