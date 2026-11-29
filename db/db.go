@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	_ "github.com/mattn/go-sqlite3"
-	"github.com/riraum/si-cheong/security" //revive be gone
+	_ "github.com/mattn/go-sqlite3" //revive be gone
+	"github.com/riraum/si-cheong/security"
 )
 
 type Author struct {
