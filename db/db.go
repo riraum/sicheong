@@ -8,7 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	_ "github.com/mattn/go-sqlite3" //revive be gone
+	_ "github.com/mattn/go-sqlite3"
+	"github.com/riraum/si-cheong/security" //revive be gone
 )
 
 type Author struct {
@@ -188,7 +189,12 @@ func (p Params) Query() string {
 }
 
 func (d DB) NewAuthor(a Author) error {
-	if _, err := d.client.Exec("insert into authors(name, password) values (?,?)", a.Name, a.Password); err != nil {
+	hash, err := security.HashPassword([]byte(a.Password))
+	if err != nil {
+		return fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	if _, err := d.client.Exec("insert into authors(name, password) values (?,?)", a.Name, string(hash)); err != nil {
 		return fmt.Errorf("failed to insert %w", err)
 	}
 

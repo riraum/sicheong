@@ -249,30 +249,21 @@ func (s Server) postLogin(w http.ResponseWriter, r *http.Request) {
 	authorInput := r.FormValue("author")
 	passwordInput := r.FormValue("password")
 
-	if authorInput == "" && passwordInput == "" {
+	if authorInput == "" || passwordInput == "" {
 		s.handleHTMLError(w, "fields are empty", http.StatusUnauthorized, nil)
 		return
 	}
 
-	if passwordInput == "" || authorInput == "" {
-		s.handleHTMLError(w, "one field is empty", http.StatusUnauthorized, nil)
+	// TODO: adjust to not give away that the user doesn't exist
+	author, err := s.DB.ReadAuthorByName(authorInput)
+	if err != nil || security.CheckPasswordHash([]byte(author.Password), []byte(passwordInput)) != nil {
+		s.handleHTMLError(w, "user password combination not correct", http.StatusUnauthorized, err)
 		return
 	}
 
-	// TODO: handle error, adjust to not give away that user doesn't exist
-	author, _ := s.DB.ReadAuthorByName(authorInput)
-	// if err != nil {
-	// 	s.handleHTMLError(w, "read author", http.StatusUnauthorized, err)
-	// }
+	hashed := fmt.Sprintf("%s:%s", author.Name, author.Password)
 
-	if authorInput != author.Name || passwordInput != author.Password {
-		s.handleHTMLError(w, "user password combination not correct", http.StatusUnauthorized, nil)
-		return
-	}
-
-	plaintxt := fmt.Sprintf("%s:%s", authorInput, passwordInput)
-
-	encryptedValue, err := security.Encrypt([]byte(plaintxt), s.Key)
+	encryptedValue, err := security.Encrypt([]byte(hashed), s.Key)
 	if err != nil {
 		s.handleHTMLError(w, "encrypt error", http.StatusInternalServerError, err)
 		return
@@ -287,16 +278,8 @@ func (s Server) postLogin(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	}
 
-	// to be extra safe, conditional auth check, should remove once more certain of check logic
-	if authorInput == author.Name && passwordInput == author.Password {
-		http.SetCookie(w, &c)
-		http.Redirect(w, r, "/?loggedinOkay", http.StatusSeeOther)
-
-		return
-	}
-
-	log.Print("end of postLogin")
-	s.handleHTMLError(w, "user login combination not correct", http.StatusUnauthorized, err)
+	http.SetCookie(w, &c)
+	http.Redirect(w, r, "/?loggedinOkay", http.StatusSeeOther)
 }
 
 func (s Server) getLogout(w http.ResponseWriter, r *http.Request) {
