@@ -19,11 +19,13 @@ func main() {
 	log.Print("Hello si-cheong user")
 
 	var key *[32]byte
+	keylen := 32
 
 	if s := os.Getenv("SESSION_KEY"); s != "" {
-		if len(s) != 32 { // silence linter
+		if len(s) != keylen { // mnt
 			log.Fatalf("SESSION KEY must be exactly 32 bytes, got %d", len(s))
 		}
+
 		key = &[32]byte{}
 		copy(key[:], s)
 	} else {
