@@ -166,19 +166,15 @@ func (s Server) postAPILogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// TODO: handle error, adjust to not give away that user doesn't exist
-	author, _ := s.DB.ReadAuthorByName(authorInput)
-	// 	 if err != nil {
-	// 	handleJSONError(w, "read author", http.StatusUnauthorized, err)
-	// }
-
-	if authorInput != author.Name || passwordInput != author.Password {
-		handleJSONError(w, "author doesn't match", http.StatusUnauthorized, nil)
+	author, err := s.DB.ReadAuthorByName(authorInput)
+	if err != nil || security.CheckPasswordHash([]byte(author.Password), []byte(passwordInput)) != nil {
+		s.handleHTMLError(w, "user password combination not correct", http.StatusUnauthorized, err)
 		return
 	}
 
-	plaintxt := fmt.Sprintf("%s:%s", authorInput, passwordInput)
+	hashed := fmt.Sprintf("%s:%s", author.Name, author.Password)
 
-	encryptedValue, err := security.Encrypt([]byte(plaintxt), s.Key)
+	encryptedValue, err := security.Encrypt([]byte(hashed), s.Key)
 	if err != nil {
 		handleJSONError(w, "encrypt error", http.StatusInternalServerError, err)
 		return
@@ -193,20 +189,13 @@ func (s Server) postAPILogin(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	}
 
-	// to be extra safe, conditional auth check, should remove once more certain of check logic
-	if authorInput == author.Name && passwordInput == author.Password {
-		http.SetCookie(w, &c)
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
+	http.SetCookie(w, &c)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 
-		if err = json.NewEncoder(w).Encode("logged in"); err != nil {
-			handleJSONError(w, "encode", http.StatusInternalServerError, err)
-		}
-
-		return
+	if err = json.NewEncoder(w).Encode("logged in"); err != nil {
+		log.Printf("failed to encode login response: %v", err)
 	}
-
-	handleJSONError(w, "end of postLogin", http.StatusUnauthorized, err)
 }
 
 func (s Server) getAPILogout(w http.ResponseWriter, _ *http.Request) {
