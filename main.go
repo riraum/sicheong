@@ -22,8 +22,8 @@ func main() {
 	keylen := 32
 
 	if s := os.Getenv("SESSION_KEY"); s != "" {
-		if len(s) != keylen { // mnt
-			log.Fatalf("SESSION KEY must be exactly 32 bytes, got %d", len(s))
+		if len(s) != keylen {
+			log.Fatal("SESSION KEY must be exactly 32 bytes")
 		}
 
 		key = &[32]byte{}
