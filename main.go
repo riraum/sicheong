@@ -21,7 +21,7 @@ func main() {
 	var key *[32]byte
 	if s := os.Getenv("SESSION_KEY"); s != "" {
 		if len(s) != 32 {
-			log.Fatalf("SESSION_KEY must be exactly 32 bytes, got %d", len(s))
+			log.Fatalf("SESSION KEY must be exactly 32 bytes, got %d", len(s))
 		}
 		key = &[32]byte{}
 		copy(key[:], s)
