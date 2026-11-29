@@ -19,6 +19,7 @@ func main() {
 	log.Print("Hello si-cheong user")
 
 	var key *[32]byte
+
 	keylen := 32
 
 	if s := os.Getenv("SESSION_KEY"); s != "" {
