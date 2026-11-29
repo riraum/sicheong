@@ -121,15 +121,15 @@ func (d DB) Fill() error {
 	authors := []Author{
 		{
 			Name:     "Alpha",
-			Password: "abc",
+			Password: os.Getenv("ALPHA_PW"),
 		},
 		{
 			Name:     "Bravo",
-			Password: "abc",
+			Password: os.Getenv("BRAVO_PW"),
 		},
 		{
 			Name:     "Charlie",
-			Password: "abc",
+			Password: os.Getenv("CHARLIE_PW"),
 		},
 	}
 	for _, a := range authors {
