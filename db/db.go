@@ -40,7 +40,6 @@ func New(db DBCfg) (DB, error) {
 	// if err := os.Remove(filepath.Join(db.Directory, db.Name)); err != nil && !errors.Is(err, os.ErrNotExist) {
 	// 	return DB{}, fmt.Errorf("failed to remove db: %w", err)
 	// }
-
 	if _, err := os.Stat(db.Directory); errors.Is(err, os.ErrNotExist) {
 		if err := os.Mkdir(db.Directory, 0750); err != nil { //nolint:mnd
 			return DB{}, fmt.Errorf("failed to create dir %w", err)
@@ -121,15 +120,15 @@ func (d DB) Fill() error {
 	authors := []Author{
 		{
 			Name:     "Alpha",
-			Password: "abc",
+			Password: os.Getenv("ALPHA_PW"),
 		},
 		{
 			Name:     "Bravo",
-			Password: "abc",
+			Password: os.Getenv("BRAVO_PW"),
 		},
 		{
 			Name:     "Charlie",
-			Password: "abc",
+			Password: os.Getenv("CHARLIE_PW"),
 		},
 	}
 	for _, a := range authors {
