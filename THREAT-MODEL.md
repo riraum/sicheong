@@ -46,7 +46,7 @@ This document answers three questions: what should be protected, who might attac
 
 ## Smaller tasks
 
-- Add browser security headers, so other sites cannot embed Sicheong.
+~~- Add browser security headers, so other sites cannot embed Sicheong.~~
 - Stop the app running as root inside its container.
 - Limit how large a post can be.
 - Log logins, edits and deletes.
