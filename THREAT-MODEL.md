@@ -30,8 +30,8 @@ This document answers three questions: what should be protected, who might attac
 
 | #   | What could go wrong                                                                                | Status              | Next step                                                                    |
 | --- | -------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| 1   | The first start creates accounts with the password `abc`, and the README says so.                  | ** Fixed **  | Remove the default passwords. Check the live site.                           |
-| 2   | Passwords are stored as plain text.                                                                | ** Fixed **      | Store hashed passwords. Helper code exists but is not used yet.              |
+| 1   | The first start creates accounts with the password `abc`, and the README says so.                  | **Fixed**  | Remove the default passwords. Check the live site.                           |
+| 2   | Passwords are stored as plain text.                                                                | **Fixed**      | Store hashed passwords. Helper code exists but is not used yet.              |
 | 3   | Attackers can guess passwords by trying many.                                                      | **Open, high**      | Block repeated failed logins for a short time.                               |
 | 4   | A copied session cookie works until the server restarts.                                           | **Partly fixed**    | Expire sessions and clear them on logout.                                    |
 | 5   | Logged-in authors can edit or delete other people's posts.                                         | **Fixed**           | Add tests to keep it that way.                                               |
@@ -40,13 +40,13 @@ This document answers three questions: what should be protected, who might attac
 | 8   | Other websites trick your browser into making requests to Sicheong.                                | **Mostly fixed**    | Cookies are only sent by requests from Sicheong.                             |
 | 9   | Some errors crash the server, and a database bug breaks the author filter.                         | **Open, medium**    | Stop fatal errors and fix the author filter. Bad input should show an error. |
 | 10  | Fly and Render deploy on merge to `master` without waiting for tests. GKE deploys from any branch. | **Open, high**      | Deploy only after tests pass. Limit GKE to `master`.                         |
-| 11  | Libraries may have known security holes.                                                           | **Partly fixed**    | Keep automatic updates on. Add a vulnerability check to CI.                  |
+| 11  | Libraries may have known security holes.                                                           | **Fixed**    | Keep automatic updates on. ~~Add a vulnerability check to CI.~~ Govulncheck runner added|
 | 12  | Someone on the same network reads passwords or cookies.                                            | **Fixed on deployed providers** | Render, Fly.io and GKE use and force TLS.                                          |
 
 
 ## Smaller tasks
 
-- Add browser security headers, so other sites cannot embed Sicheong.
+~~- Add browser security headers, so other sites cannot embed Sicheong.~~
 - Stop the app running as root inside its container.
 - Limit how large a post can be.
 - Log logins, edits and deletes.

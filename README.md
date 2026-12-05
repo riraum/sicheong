@@ -51,7 +51,7 @@ A fresh database holds 3 authors, 3 posts, and 0 votes. The fixed seed values ar
 
 # Development
 Requires
-  - Go >=1.25
+  - Go >= 1.27.4
 
 Then
 - Clone repo

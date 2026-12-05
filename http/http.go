@@ -48,16 +48,27 @@ func (s Server) SetupMux() *http.ServeMux {
 	return mux
 }
 
-func Run(mux *http.ServeMux) {
+func Run(h http.Handler) {
 	srv := &http.Server{
 		ReadHeaderTimeout: 4 * time.Second,   //nolint:mnd
 		ReadTimeout:       5 * time.Second,   //nolint:mnd
 		WriteTimeout:      10 * time.Second,  //nolint:mnd
 		IdleTimeout:       120 * time.Second, //nolint:mnd
-		Handler:           mux,
+		Handler:           securityHeaders(h),
 		Addr:              ":8081",
 	}
 	log.Println(srv.ListenAndServe())
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", "frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s Server) authenticated(r *http.Request) (db.Author, bool, error) {
