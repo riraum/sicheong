@@ -1,4 +1,4 @@
-# ER model: Sicheong
+# Entity Relationship model: Sicheong
 
 Sicheong stores short link posts written by authors. Authors can vote for posts, so the model has one many-to-many relationship, implemented as the `votes` join table.
 
@@ -56,4 +56,5 @@ erDiagram
 - `posts.author` has no foreign key declared. The link from posts to authors is only enforced by the application.
 - The foreign keys on `votes` are declared but not enforced. SQLite only checks them when the `foreign_keys` setting is on, and it is not on yet. The application checks ownership and existence in code instead.
 - Deleting a post does not yet delete its votes. The cascade is not in place, so vote rows can be left behind.
-- Passwords are stored in plain text. Hashing is planned but not implemented yet.
+
+~~- Passwords are stored in plain text. Hashing is planned but not implemented yet.~~

@@ -58,7 +58,8 @@ This document answers three questions: what should be protected, who might attac
 
 ## How to check if it works
 
-1. Try to log in with `abc`. It should fail once threat 1 is fixed.
+~~1. Try to log in with `abc`. It should fail once threat 1 is fixed.~~
+
 2. Test that editing someone else's post is refused, and that the author filter works.
 3. Check that CI blocks a deploy when tests fail.
 4. Try many wrong passwords. The site should slow down or block you.
