@@ -12,7 +12,7 @@ These are the security measures that exist in the code and configuration today. 
 | M6 | Login cookie is encrypted and marked `HttpOnly` and `SameSite` | 4, 8 | `http/http.go`, `http/human.go` | Partly implemented | Cookie holds the password, has no expiry, ~~and its key changes on restart.~~ |
 | M7 | Public site works over HTTPS only | 12 | `fly.toml` | Implemented on Fly, Render and GKE | |
 | M8 | CI checks formatting, tests, linting, Gosec and Govulncheck on every change | 10, 11 | `.github/workflows/ci.yml` | Implemented | Does not block deploys; ~~no `govulncheck` yet.~~ |
-| M9 | GitHub watches for vulnerable libraries and secrets, and runs code scanning | 11 | Repository settings; CodeQL workflow | Implemented | No `dependabot.yml` yet; ~~alerts need regular review.~~ |
+| M9 | GitHub watches for vulnerable libraries and secrets, and runs code scanning | 11 | Repository settings; CodeQL workflow | Implemented | ~~No `dependabot.yml` yet;~~ ~~alerts need regular review.~~ |
 | M10 | Database file is kept out of Git | Data copy | `.gitignore` | Implemented | Verified in `.gitignore`. |
 
 ## Planned, not yet in place
