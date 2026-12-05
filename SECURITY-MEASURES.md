@@ -14,6 +14,7 @@ These are the security measures that exist in the code and configuration today. 
 | M8 | CI checks formatting, tests, linting, Gosec and Govulncheck on every change | 10, 11 | `.github/workflows/ci.yml` | Implemented | Does not block deploys; ~~no `govulncheck` yet.~~ |
 | M9 | GitHub watches for vulnerable libraries and secrets, and runs code scanning | 11 | Repository settings; CodeQL workflow | Implemented | No `dependabot.yml` yet; ~~alerts need regular review.~~ |
 | M10 | Database file is kept out of Git | Data copy | `.gitignore` | Implemented | Verified in `.gitignore`. |
+| M11 | Passwords are stored as bcrypt hashes with a random salt | 2 | `security/security.go` (`HashPassword`, `CheckPasswordHash`), `db/db.go` (`NewAuthor`) | Implemented | Salt is generated per password by bcrypt; cost 14. |
 
 ## Planned, not yet in place
 
