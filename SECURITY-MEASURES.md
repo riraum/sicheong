@@ -14,6 +14,8 @@ These are the security measures that exist in the code and configuration today. 
 | M8 | CI checks formatting, tests, linting, Gosec and Govulncheck on every change | 10, 11 | `.github/workflows/ci.yml` | Implemented | Does not block deploys; ~~no `govulncheck` yet.~~ |
 | M9 | GitHub watches for vulnerable libraries and secrets, and runs code scanning | 11 | Repository settings; CodeQL workflow | Implemented | No `dependabot.yml` yet; ~~alerts need regular review.~~ |
 | M10 | Database file is kept out of Git | Data copy | `.gitignore` | Implemented | Verified in `.gitignore`. |
+| M11 | Browser headers stop other sites embedding the app and stop MIME sniffing | 8 | `securityHeaders` in `http/http.go` | Implemented |  |
+
 
 ## Planned, not yet in place
 
