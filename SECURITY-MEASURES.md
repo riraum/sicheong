@@ -15,7 +15,7 @@ These are the security measures that exist in the code and configuration today. 
 | M9 | GitHub watches for vulnerable libraries and secrets, and runs code scanning | 11 | Repository settings; CodeQL workflow | Implemented | ~~No `dependabot.yml` yet;~~ ~~alerts need regular review.~~ |
 | M10 | Database file is kept out of Git | Data copy | `.gitignore` | Implemented | Verified in `.gitignore`. |
 | M11 | Passwords are stored as bcrypt hashes with a random salt | 2 | `security/security.go` (`HashPassword`, `CheckPasswordHash`), `db/db.go` (`NewAuthor`) | Implemented | Salt is generated per password by bcrypt; cost 14. |
-| M12 | Browser headers stop other sites embedding the app and stop MIME sniffing | 8 | `securityHeaders` in `http/http.go` | Implemented |  |
+| M12 | Browser headers stop other sites embedding the app and stop MIME sniffing as well as preventing downgrade attacks through HSTS | 8 | `securityHeaders` in `http/http.go` | Implemented |  |
 
 
 ## Planned, not yet in place
