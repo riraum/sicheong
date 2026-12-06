@@ -44,14 +44,14 @@ flowchart LR
 | 1   | The first start creates accounts with the password `abc`, and the README says so.                  | **Fixed**  | Remove the default passwords. Check the live site.                           |
 | 2   | Passwords are stored as plain text.                                                                | **Fixed**      | Store hashed passwords. Helper code exists but is not used yet.              |
 | 3   | Attackers can guess passwords by trying many.                                                      | **Open, high**      | Block repeated failed logins for a short time.                               |
-| 4   | A copied session cookie works until the server restarts.                                           | **Partly fixed**    | Expire sessions and clear them on logout.                                    |
+| 4   | A copied session cookie stays valid. Logout only clears it in the visitor's own browser, and restarts don't invalidate it unless the session key changes.                                           | **Partly fixed**    | Expire sessions and clear them on logout.                                    |
 | 5   | Logged-in authors can edit or delete other people's posts.                                         | **Fixed**           | Add tests to keep it that way.                                               |
 | 6   | Attackers type database commands into forms (SQL injection).                                       | **Fixed**           | Values are passed separately; sort options come from a fixed list.           |
 | 7   | Attackers post script that runs in other visitors' browsers (XSS).                                 | **Fixed**           | Templates escape user text.                                                  |
 | 8   | Other websites trick your browser into making requests to Sicheong.                                | **Mostly fixed**    | Cookies are only sent by requests from Sicheong.                             |
 | 9   | Some errors crash the server, and a database bug breaks the author filter.                         | **Open, medium**    | Stop fatal errors and fix the author filter. Bad input should show an error. |
 | 10  | Fly and Render deploy on merge to `master` without waiting for tests. GKE deploys from any branch. | **Open, high**      | Deploy only after tests pass. Limit GKE to `master`.                         |
-| 11  | Libraries may have known security holes.                                                           | **Fixed**    | Keep automatic updates on. ~~Add a vulnerability check to CI.~~ Govulncheck runner added|
+| 11  | Libraries may have known security holes.                                                           | **Fixed**    |  Govulncheck runner added|
 | 12  | Someone on the same network reads passwords or cookies.                                            | **Fixed on deployed providers** | Render, Fly.io and GKE use and force TLS.                                          |
 
 
@@ -69,18 +69,13 @@ flowchart LR
 
 ## How to check if it works
 
-~~1. Try to log in with `abc`. It should fail once threat 1 is fixed.~~
-
-2. Test that editing someone else's post is refused, and that the author filter works.
-3. Check that CI blocks a deploy when tests fail.
-4. Try many wrong passwords. The site should slow down or block you.
+1. Test that editing someone else's post is refused, and that the author filter works.
+2. Check that CI blocks a deploy when tests fail.
+3. Try many wrong passwords. The site should slow down or block you.
 
 ## Order of work
 
-~~1. Remove default passwords (threat 1).~~
-
-1. ~~Hash passwords~~ and limit login attempts (~~threats 2~~ and 3).
-2. Fix crashes and the author filter (threat 9).
-3. Block unsafe deploys (threat 10).
-4. Expire sessions (threat 4).
-5. Everything else.
+1. Fix crashes and the author filter (threat 9).
+2. Block unsafe deploys (threat 10).
+3. Expire sessions (threat 4).
+4. Everything else.
