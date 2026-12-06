@@ -23,6 +23,17 @@ This document answers three questions: what should be protected, who might attac
 - **Anyone with a copy of the code or database**, for example from GitHub or a backup.
 - **Anyone who can push code** or trigger a deploy.
 
+```mermaid
+flowchart LR
+    U[Visitor browser] -- HTTPS --> E[Fly edge]
+    E -- HTTP inside Fly --> A[Go app]
+    A -- file access --> D[(SQLite on Fly volume)]
+    G[GitHub repo and CI] -- deploy with secrets --> E
+    G -- deploy with secrets --> R[Render]
+    G -. deploy, inactive .-> K[GKE, currently inactive]
+```
+
+
 ## The threats
 
 **Status:** *Fixed* means handled in the code. *Partly fixed* means some protection exists. *Open* means work is still needed.
