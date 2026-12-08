@@ -79,53 +79,54 @@ Deployed in the past on GCP's Google Kubernetes Engine (GKE)
 This diagram shows how the `sicheong` Go app is built from GitHub and deployed to fly.io. One LiteFS primary runs in Tokyo (`nrt`), and replicas run in Frankfurt (`fra`) and Dallas (`dfw`). Each region has its own machine and its own `litefs` volume. Writes go to the primary, and reads are served locally in each region.
 
 ```mermaid
-flowchart LR
+flowchart TB
+
     Developer[Developer]
-    GH[Github riraum/sicheong master]
-    GHA[GitHub Actions fly-deploy.yml]
+    GH[GitHub<br/>riraum/sicheong<br/>master]
+    GHA[GitHub Actions<br/>fly-deploy.yml]
     User[User]
 
     subgraph FLY[fly.io app: sicheong]
-        Builder[Remote builder Dockerfile-litefs]
+        Consul[Consul lease<br/>litefs/sicheong]
+        Builder[Remote builder<br/>Dockerfile-litefs]
         Registry[Fly image registry]
-        Consul[Consul lease litefs/sicheong]
 
         subgraph NRT[nrt Tokyo - primary]
-            M1[Machine LiteFS proxy 8080 and app 8081]
-            V1[(Volume litefs at /var/lib/litefs)]
+            M1[Machine<br/>LiteFS proxy 8080<br/>app 8081]
+            V1["(Volume litefs<br/>/var/lib/litefs)"]
         end
 
         subgraph FRA[fra Frankfurt - replica]
-            M2[Machine LiteFS proxy 8080 and app 8081]
-            V2[(Volume litefs at /var/lib/litefs)]
+            M2[Machine<br/>LiteFS proxy 8080<br/>app 8081]
+            V2["(Volume litefs<br/>/var/lib/litefs)"]
         end
 
         subgraph DFW[dfw Dallas - replica]
-            M3[Machine LiteFS proxy 8080 and app 8081]
-            V3[(Volume litefs at /var/lib/litefs)]
+            M3[Machine<br/>LiteFS proxy 8080<br/>app 8081]
+            V3["(Volume litefs<br/>/var/lib/litefs)"]
         end
     end
 
-    Developer -->|pull request merged to master| GH
+    Developer -->|PR merged| GH
     GH -->|push to master| GHA
-    GHA -->|flyctl deploy --remote-only| Builder
+    GHA -->|flyctl deploy| Builder
     Builder --> Registry
     Registry -->|pull image| M1
     Registry -->|pull image| M2
     Registry -->|pull image| M3
 
-    User -->|HTTPS sicheong.fly.dev| M2
-    User -->|HTTPS sicheong.fly.dev| M3
-    User -->|HTTPS sicheong.fly.dev| M1
+    User -->|HTTPS| M1
+    User -->|HTTPS| M2
+    User -->|HTTPS| M3
 
-    M2 -->|writes forwarded| M1
-    M3 -->|writes forwarded| M1
-    M1 -->|WAL replication| M2
-    M1 -->|WAL replication| M3
+    M2 -.->|writes forwarded| M1
+    M3 -.->|writes forwarded| M1
+    M1 ==>|WAL replication| M2
+    M1 ==>|WAL replication| M3
 
     M1 <-->|leader lease| Consul
-    M2 <-->|lease check| Consul
-    M3 <-->|lease check| Consul
+    M2 <-.->|lease check| Consul
+    M3 <-.->|lease check| Consul
 
     M1 --- V1
     M2 --- V2
